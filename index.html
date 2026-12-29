@@ -63,10 +63,7 @@ html = r'''<!DOCTYPE html>
 </head>
 <body>
     <div id="space-bg" class="space-bg" aria-hidden="true"></div>
-
-    <!-- مشغل الأغنية: مخفي بصرياً ويعمل في الخلفية -->
     <div id="youtube-player" style="position:fixed;left:-300px;top:0;width:200px;height:200px;opacity:0.01;pointer-events:none;"></div>
-
     <main class="relative z-10 w-full px-3 sm:px-6 pt-10 pb-16">
         <header class="text-center mb-8 sm:mb-10">
             <h1 class="text-3xl sm:text-4xl font-extrabold text-amber-100 glow-title tracking-wide">رحلة إلى القمر ✨</h1>
@@ -94,7 +91,6 @@ html = r'''<!DOCTYPE html>
                 </div>
             </aside>
         </section>
-
         <section id="finale-section" class="finale-scene max-w-md mx-auto mt-10 pt-6 pb-8 text-center flex flex-col items-center">
             <div id="finale-moon-trigger" class="finale-svg-wrap w-full max-w-[340px] mx-auto" role="button" tabindex="0" aria-label="مشهد الحبيبين على القمر">
                 <svg viewBox="0 0 320 278" class="w-full h-auto overflow-visible">
@@ -147,12 +143,9 @@ html = r'''<!DOCTYPE html>
             <button type="button" id="restart-btn" class="mt-6 px-6 py-2.5 rounded-full text-sm font-semibold text-slate-200 bg-white/5 hover:bg-white/15 border border-white/15 transition active:scale-95">إعادة الرحلة</button>
         </section>
     </main>
-
     <script>
         (function () {
             'use strict';
-
-            // مشغل الأغنية - Tommyy: Ya Omry
             let musicPlayer = null;
             let musicReady = false;
             let musicStarted = false;
@@ -256,10 +249,7 @@ html = r'''<!DOCTYPE html>
                 if(planet.isSpecial&&idx<litCount&&venusDone&&!venusOpen){openVenusCard();return;}
                 if(planet.isMoon&&litCount===PLANETS.length){revealFinaleCharacters();scrollToCenter(document.getElementById('finale-section'));return;}
                 if(idx!==currentUnlocked)return;
-
-                // بدء الأغنية مرة واحدة عند أول ضغطة صحيحة على عطارد
                 if(idx===0)startJourneyMusic();
-
                 litCount=idx+1;
                 if(planet.isSpecial){currentUnlocked=-1;renderPlanets();spawnBurst(document.getElementById(`planet-${idx}`),['🤍','💖','✨','💗'],14);openVenusCard();return;}
                 if(planet.isMoon){currentUnlocked=-1;renderPlanets();spawnBurst(el,['🤍','✨','🌟','💖'],16);setTimeout(()=>scrollToCenter(document.getElementById('finale-section')),260);setTimeout(()=>revealFinaleCharacters(),620);return;}
@@ -278,7 +268,6 @@ html = r'''<!DOCTYPE html>
 
             function restartJourney(){
                 currentUnlocked=0;litCount=0;isAnimating=false;venusOpen=false;venusDone=false;finaleRevealed=false;
-                // إعادة تجهيز الأغنية لتبدأ من الثانية 17 في الرحلة الجديدة
                 musicStarted=false;musicPending=false;
                 if(musicPlayer&&musicReady){musicPlayer.stopVideo();musicPlayer.cueVideoById({videoId:'Dyd4c2Zm3YY',startSeconds:17});}
                 closeVenusCard();const btn=document.getElementById('venus-continue-btn');if(btn)btn.style.display='';
@@ -299,10 +288,18 @@ html = r'''<!DOCTYPE html>
         })();
     </script>
 </body>
-</html>
-'''
+</html>'''
 
-path = Path("/mnt/data/index.html")
-path.write_text(html, encoding="utf-8")
-print(f"تم إنشاء الملف: {path}")
-print(f"الحجم: {path.stat().st_size:,} بايت")
+output_path = Path("/mnt/data/index.html")
+output_path.write_text(html, encoding="utf-8")
+
+# Verify the saved file is a clean HTML document without the Python wrapper.
+saved = output_path.read_text(encoding="utf-8")
+assert saved.startswith("<!DOCTYPE html>")
+assert saved.rstrip().endswith("</html>")
+assert "from pathlib import Path" not in saved
+assert "path = Path(" not in saved
+
+print(f"تم إنشاء الملف والتحقق منه: {output_path.name}")
+print(f"حجم الملف: {output_path.stat().st_size:,} بايت")
+print(f"عدد الأسطر: {len(saved.splitlines()):,}")
